@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GitHub Knowledge Assistant — Demo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#060b18;--sidebar:#0d1526;--card:#111827;--border:#1e293b;
+  --purple:#7c3aed;--purple-light:#a78bfa;--green:#10b981;
+  --amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--muted:#64748b;
+  --mono:'JetBrains Mono',monospace;
+}
+html,body{width:1280px;height:720px;overflow:hidden;background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);}
+
+/* ── Layout ── */
+.app{display:flex;flex-direction:column;width:1280px;height:720px;}
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:52px;border-bottom:1px solid var(--border);
+  background:rgba(13,21,38,0.95);flex-shrink:0;
+}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;}
+.header-right{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);}
+.badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;}
+.badge-green{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.3);}
+.badge-purple{background:rgba(124,58,237,.15);color:var(--purple-light);border:1px solid rgba(124,58,237,.3);}
+
+.body{display:flex;flex:1;overflow:hidden;}
+
+/* ── Left sidebar ── */
+.sidebar{
+  width:340px;flex-shrink:0;border-right:1px solid var(--border);
+  display:flex;flex-direction:column;background:var(--sidebar);
+}
+.repo-panel{padding:16px;border-bottom:1px solid var(--border);}
+.repo-url{
+  width:100%;padding:8px 12px;border-radius:8px;
+  background:rgba(255,255,255,.05);border:1px solid var(--border);
+  color:var(--text);font-size:12px;font-family:var(--mono);
+  margin-bottom:10px;outline:none;
+}
+.repo-url.typing{border-color:var(--purple);box-shadow:0 0 0 2px rgba(124,58,237,.2);}
+.index-btn{
+  width:100%;padding:9px;border-radius:8px;border:none;
+  background:var(--purple);color:white;font-weight:600;font-size:13px;cursor:pointer;
+}
+.progress-bar{height:3px;background:var(--border);border-radius:2px;margin-top:10px;overflow:hidden;display:none;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--green));width:0%;transition:width .3s ease;border-radius:2px;}
+.progress-label{font-size:11px;color:var(--muted);margin-top:4px;display:none;}
+.repo-ready{
+  display:none;margin-top:10px;padding:8px 12px;border-radius:8px;
+  background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);
+  font-size:11px;color:var(--green);
+}
+
+/* ── Voice section ── */
+.voice-section{
+  padding:20px 16px;border-bottom:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+.mic-container{position:relative;display:flex;align-items:center;justify-content:center;width:72px;height:72px;}
+.mic-ring{
+  position:absolute;border-radius:50%;border:2px solid;
+  animation:none;opacity:0;
+}
+.mic-ring.r1{width:72px;height:72px;border-color:rgba(239,68,68,.5);}
+.mic-ring.r2{width:90px;height:90px;border-color:rgba(239,68,68,.3);}
+.mic-ring.r3{width:108px;height:108px;border-color:rgba(239,68,68,.15);}
+.mic-ring.active{animation:ring-pulse 1.5s ease-out infinite;}
+.mic-ring.r2.active{animation-delay:.3s;}
+.mic-ring.r3.active{animation-delay:.6s;}
+@keyframes ring-pulse{0%{transform:scale(.9);opacity:.8;}100%{transform:scale(1.2);opacity:0;}}
+.mic-btn{
+  width:64px;height:64px;border-radius:50%;border:none;
+  background:var(--purple);color:white;font-size:26px;cursor:pointer;
+  position:relative;z-index:2;transition:all .3s;
+  box-shadow:0 4px 20px rgba(124,58,237,.4);
+}
+.mic-btn.recording{background:var(--red);box-shadow:0 4px 24px rgba(239,68,68,.5);}
+.mic-btn.processing{background:var(--muted);}
+.voice-label{font-size:11px;color:var(--muted);text-align:center;}
+.spacebar-hint{
+  display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);
+}
+.kbd{
+  padding:2px 8px;border-radius:4px;background:var(--card);
+  border:1px solid var(--border);font-family:var(--mono);font-size:10px;color:var(--text);
+}
+
+/* Wave bars */
+.wave-bars{display:flex;align-items:center;gap:3px;height:28px;opacity:0;transition:opacity .3s;}
+.wave-bar{width:3px;border-radius:2px;background:var(--red);}
+.wave-bar:nth-child(1){animation:wave 0.4s ease-in-out infinite alternate;}
+.wave-bar:nth-child(2){animation:wave 0.4s ease-in-out infinite alternate;animation-delay:.08s;}
+.wave-bar:nth-child(3){animation:wave 0.4s ease-in-out infinite alternate;animation-delay:.16s;}
+.wave-bar:nth-child(4){animation:wave 0.4s ease-in-out infinite alternate;animation-delay:.24s;}
+.wave-bar:nth-child(5){animation:wave 0.4s ease-in-out infinite alternate;animation-delay:.32s;}
+.wave-bar:nth-child(6){animation:wave 0.4s ease-in-out infinite alternate;animation-delay:.4s;}
+.wave-bar:nth-child(7){animation:wave 0.4s ease-in-out infinite alternate;animation-delay:.32s;}
+.wave-bar:nth-child(8){animation:wave 0.4s ease-in-out infinite alternate;animation-delay:.24s;}
+@keyframes wave{0%{height:4px;}100%{height:22px;}}
+.wave-bars.active{opacity:1;}
+
+/* Chips */
+.chips{padding:0 16px 12px;display:none;flex-wrap:wrap;gap:6px;}
+.chip{
+  padding:4px 10px;border-radius:6px;font-size:10px;font-family:var(--mono);
+  background:var(--card);border:1px solid var(--border);color:var(--muted);cursor:pointer;
+  transition:border-color .2s;
+}
+.chip:hover,.chip.active{border-color:var(--purple-light);color:var(--purple-light);}
+
+/* Transcript */
+.transcript{flex:1;overflow-y:auto;padding:12px;}
+.turn{margin-bottom:16px;}
+.turn-user{display:flex;justify-content:flex-end;margin-bottom:6px;}
+.turn-user .bubble{
+  max-width:85%;padding:8px 12px;border-radius:14px;border-top-right-radius:3px;
+  background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.3);
+  font-size:12px;line-height:1.4;
+}
+.turn-app .bubble{
+  max-width:92%;padding:8px 12px;border-radius:14px;border-top-left-radius:3px;
+  background:var(--card);border:1px solid var(--border);font-size:12px;line-height:1.5;
+}
+.citations{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
+.cit{
+  padding:2px 8px;border-radius:999px;font-size:10px;font-family:var(--mono);
+  background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:var(--amber);
+}
+.latency{font-size:10px;color:var(--muted);margin-top:3px;}
+
+/* Footer bar */
+.sidebar-footer{
+  padding:8px 16px;border-top:1px solid var(--border);
+  font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;
+}
+
+/* ── Code viewer ── */
+.code-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.file-tabs{
+  display:flex;padding:0 0 0 16px;border-bottom:1px solid var(--border);
+  background:rgba(13,21,38,.8);height:36px;align-items:flex-end;overflow:hidden;
+}
+.tab{
+  padding:6px 14px;font-size:11px;font-family:var(--mono);border-radius:6px 6px 0 0;
+  border:1px solid transparent;border-bottom:none;cursor:pointer;
+  color:var(--muted);background:transparent;white-space:nowrap;
+  transition:all .2s;
+}
+.tab.active{background:var(--card);border-color:var(--border);color:var(--text);}
+.tab .dot{width:5px;height:5px;border-radius:50%;background:var(--purple-light);display:inline-block;margin-left:6px;vertical-align:middle;}
+.file-breadcrumb{
+  padding:6px 16px;font-size:11px;font-family:var(--mono);color:var(--muted);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;
+  background:rgba(13,21,38,.5);
+}
+.file-breadcrumb .hl-info{color:var(--purple-light);font-size:10px;}
+
+.code-body{flex:1;overflow:auto;position:relative;}
+.code-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;}
+.code-table tr td:first-child{
+  width:48px;text-align:right;padding:0 12px;color:var(--muted);
+  font-size:11px;user-select:none;vertical-align:top;line-height:20px;
+  border-right:1px solid rgba(255,255,255,.04);
+}
+.code-table tr td:last-child{padding:0 16px;white-space:pre;line-height:20px;color:#cdd9e5;}
+.code-table tr.hl{background:rgba(124,58,237,.15);border-left:2px solid var(--purple);}
+.code-table tr.hl td:first-child{color:var(--purple-light);}
+.code-table tr.hl td:last-child{color:var(--text);}
+
+/* Syntax colors */
+.kw{color:#f97583;} .fn{color:#b392f0;} .str{color:#9ecbff;}
+.cm{color:#6a737d;font-style:italic;} .num{color:#79b8ff;}
+.cls{color:#ffa657;} .prop{color:#79b8ff;}
+
+/* Scene overlay */
+#scene-overlay{
+  position:fixed;inset:0;background:#060b18;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:24px;z-index:999;transition:opacity .8s;
+}
+#scene-overlay h1{font-size:48px;font-weight:900;letter-spacing:-0.02em;text-align:center;}
+#scene-overlay p{font-size:18px;color:var(--muted);text-align:center;}
+.gradient-text{background:linear-gradient(135deg,var(--purple-light),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+#start-btn{
+  padding:14px 36px;background:var(--purple);color:white;border:none;
+  border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;
+  transition:all .2s;
+}
+#start-btn:hover{background:#6d28d9;transform:translateY(-1px);}
+
+/* Scene title */
+#scene-title{
+  position:fixed;top:60px;left:50%;transform:translateX(-50%);
+  padding:6px 20px;border-radius:999px;font-size:12px;font-weight:600;
+  background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.4);
+  color:var(--purple-light);z-index:50;opacity:0;transition:opacity .4s;
+  letter-spacing:.06em;text-transform:uppercase;
+}
+#scene-title.show{opacity:1;}
+
+/* Progress dots */
+#scene-dots{
+  position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
+  display:flex;gap:8px;z-index:50;
+}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .3s;}
+.sdot.active{background:var(--purple-light);width:20px;border-radius:4px;}
+
+/* Speaking indicator */
+#speaking-bar{
+  position:fixed;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--purple),var(--green),var(--purple));
+  background-size:200% 100%;
+  animation:slide-bg 1.5s linear infinite;
+  opacity:0;transition:opacity .3s;z-index:60;
+}
+#speaking-bar.active{opacity:1;}
+@keyframes slide-bg{0%{background-position:200% 0;}100%{background-position:0% 0;}}
+
+/* Typewriter cursor */
+.cursor{display:inline-block;width:2px;height:1em;background:var(--text);vertical-align:text-bottom;animation:blink .7s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+</style>
+</head>
+<body>
+
+<!-- Overlay / Start Screen -->
+<div id="scene-overlay">
+  <div style="font-size:64px;">🎙️</div>
+  <h1>GitHub Knowledge<br/><span class="gradient-text">Assistant</span></h1>
+  <p>Voice-powered code exploration for Indian devs<br/>Talk to any GitHub repo in English or Hinglish</p>
+  <button id="start-btn" onclick="startDemo()">▶ Play Demo</button>
+  <p style="font-size:12px;color:var(--muted);">Screen record this window (1280×720) for YouTube</p>
+</div>
+
+<!-- Scene title -->
+<div id="scene-title"></div>
+
+<!-- Progress dots -->
+<div id="scene-dots">
+  <div class="sdot" id="dot0"></div>
+  <div class="sdot" id="dot1"></div>
+  <div class="sdot" id="dot2"></div>
+  <div class="sdot" id="dot3"></div>
+  <div class="sdot" id="dot4"></div>
+</div>
+
+<!-- Speaking bar -->
+<div id="speaking-bar"></div>
+
+<!-- App Shell -->
+<div class="app">
+  <header>
+    <div class="logo">🎙️ <span>GitHub Knowledge Assistant</span></div>
+    <div class="header-right">
+      <span id="repo-status-badge" class="badge badge-purple" style="display:none">● Indexing…</span>
+      <span id="repo-ready-badge" class="badge badge-green" style="display:none">✓ 42 files ready</span>
+      <span style="font-size:11px;color:var(--muted);">github.com/Blue-Spade/github-knowledge-assistant</span>
+    </div>
+  </header>
+
+  <div class="body">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="repo-panel">
+        <input id="repo-url" class="repo-url" placeholder="Paste GitHub URL…" readonly/>
+        <button class="index-btn" id="index-btn">🚀 Index Repo</button>
+        <div class="progress-bar" id="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-label" id="progress-label"></div>
+        <div class="repo-ready" id="repo-ready">✓ Repo ready — 42 files loaded. Ask about structure, bugs, or commits.</div>
+      </div>
+
+      <div class="voice-section">
+        <div class="mic-container">
+          <div class="mic-ring r1" id="ring1"></div>
+          <div class="mic-ring r2" id="ring2"></div>
+          <div class="mic-ring r3" id="ring3"></div>
+          <button class="mic-btn" id="mic-btn">🎙️</button>
+        </div>
+        <div class="wave-bars" id="wave-bars">
+          <div class="wave-bar" style="height:8px"></div>
+          <div class="wave-bar" style="height:14px"></div>
+          <div class="wave-bar" style="height:20px"></div>
+          <div class="wave-bar" style="height:16px"></div>
+          <div class="wave-bar" style="height:22px"></div>
+          <div class="wave-bar" style="height:18px"></div>
+          <div class="wave-bar" style="height:12px"></div>
+          <div class="wave-bar" style="height:8px"></div>
+        </div>
+        <div class="voice-label" id="voice-label">Press Space or click mic to ask</div>
+        <div class="spacebar-hint"><kbd class="kbd">Space</kbd> <span>to toggle recording</span></div>
+      </div>
+
+      <!-- File chips -->
+      <div class="chips" id="chips-panel">
+        <div class="chip active">auth.ts</div>
+        <div class="chip">auth.service.ts</div>
+        <div class="chip">middleware/auth.ts</div>
+      </div>
+
+      <div class="transcript" id="transcript"></div>
+
+      <div class="sidebar-footer">
+        <span id="footer-files">No repo loaded</span>
+        <span>⚡ <span id="footer-latency">—</span></span>
+      </div>
+    </div>
+
+    <!-- Code Panel -->
+    <div class="code-panel">
+      <div class="file-tabs" id="file-tabs">
+        <div class="tab" id="tab-placeholder" style="color:var(--muted);cursor:default;padding-left:0;">← Index a repo to view code</div>
+      </div>
+      <div class="file-breadcrumb" id="file-breadcrumb" style="display:none">
+        <span id="breadcrumb-path">📄 —</span>
+        <span class="hl-info" id="hl-info"></span>
+      </div>
+      <div class="code-body" id="code-body">
+        <!-- Empty state -->
+        <div id="empty-state" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:20px;color:var(--muted);">
+          <div style="font-size:48px;">💻</div>
+          <div style="text-align:center;">
+            <p style="font-size:16px;color:var(--text);font-weight:600;margin-bottom:8px;">Paste a GitHub URL to get started</p>
+            <p style="font-size:13px;">Voice-powered code exploration with exact line citations</p>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:420px;">
+            <div style="padding:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:12px;">
+              <p style="color:var(--text);font-weight:600;margin-bottom:4px;">"Yeh auth route kahan hai?"</p>
+              <p style="color:var(--muted);">Hinglish supported</p>
+            </div>
+            <div style="padding:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:12px;">
+              <p style="color:var(--text);font-weight:600;margin-bottom:4px;">"Check login token expiry"</p>
+              <p style="color:var(--muted);">Bug detection</p>
+            </div>
+          </div>
+        </div>
+        <table class="code-table" id="code-table" style="display:none"></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Code snippets for the demo ─────────────────────────────────────────────
+const files = {
+  'apps/api/src/routes/auth.ts': {
+    lang: 'typescript',
+    lines: [
+      '<span class="cm">// Authentication Routes — JWT-based login/logout</span>',
+      '<span class="kw">import</span> { Router } <span class="kw">from</span> <span class="str">\'express\'</span>;',
+      '<span class="kw">import</span> { authService } <span class="kw">from</span> <span class="str">\'../services/auth.service\'</span>;',
+      '<span class="kw">import</span> { validateBody } <span class="kw">from</span> <span class="str">\'../middleware/validate\'</span>;',
+      '',
+      '<span class="kw">export const</span> <span class="fn">authRouter</span> = <span class="fn">Router</span>();',
+      '',
+      '<span class="cm">// POST /api/auth/login</span>',
+      '<span class="fn">authRouter</span>.<span class="fn">post</span>(<span class="str">\'/login\'</span>, <span class="fn">validateBody</span>(LoginSchema), <span class="kw">async</span> (req, res) => {',
+      '  <span class="kw">const</span> { email, password } = req.body;',
+      '  <span class="kw">const</span> user = <span class="kw">await</span> <span class="fn">authService</span>.<span class="fn">validateCredentials</span>(email, password);',
+      '  <span class="kw">if</span> (!user) <span class="kw">return</span> res.<span class="fn">status</span>(<span class="num">401</span>).<span class="fn">json</span>({ error: <span class="str">\'Invalid credentials\'</span> });',
+      '  <span class="kw">const</span> token = <span class="kw">await</span> <span class="fn">authService</span>.<span class="fn">generateToken</span>(user);',
+      '  res.<span class="fn">json</span>({ token, user });',
+      '});',
+      '',
+      '<span class="cm">// POST /api/auth/logout</span>',
+      '<span class="fn">authRouter</span>.<span class="fn">post</span>(<span class="str">\'/logout\'</span>, requireAuth, <span class="kw">async</span> (req, res) => {',
+      '  <span class="kw">await</span> <span class="fn">authService</span>.<span class="fn">revokeToken</span>(req.user.tokenId);',
+      '  res.<span class="fn">json</span>({ message: <span class="str">\'Logged out\'</span> });',
+      '});',
+      '',
+      '<span class="cm">// GET /api/auth/me</span>',
+      '<span class="fn">authRouter</span>.<span class="fn">get</span>(<span class="str">\'/me\'</span>, requireAuth, (req, res) => {',
+      '  res.<span class="fn">json</span>(req.user);',
+      '});',
+    ]
+  },
+  'apps/api/src/services/auth.service.ts': {
+    lang: 'typescript',
+    lines: [
+      '<span class="kw">import</span> jwt <span class="kw">from</span> <span class="str">\'jsonwebtoken\'</span>;',
+      '<span class="kw">import</span> bcrypt <span class="kw">from</span> <span class="str">\'bcrypt\'</span>;',
+      '<span class="kw">import</span> { prisma } <span class="kw">from</span> <span class="str">\'../lib/prisma\'</span>;',
+      '',
+      '<span class="cm">// ⚠️  Token expiry — no rotation after password change</span>',
+      '<span class="kw">const</span> <span class="cls">EXPIRY</span> = <span class="str">\'7d\'</span>; <span class="cm">// BUG: sessions persist after pw reset</span>',
+      '<span class="kw">const</span> <span class="cls">SECRET</span> = process.env.<span class="prop">JWT_SECRET</span> || <span class="str">\'fallback-secret\'</span>;',
+      '',
+      '<span class="kw">class</span> <span class="cls">AuthService</span> {',
+      '  <span class="kw">async</span> <span class="fn">generateToken</span>(user: User): <span class="cls">Promise</span>&lt;string&gt; {',
+      '    <span class="kw">return</span> jwt.<span class="fn">sign</span>(',
+      '      { userId: user.id, email: user.email },',
+      '      <span class="cls">SECRET</span>,',
+      '      { expiresIn: <span class="cls">EXPIRY</span> }  <span class="cm">// ← line 14</span>',
+      '    );',
+      '  }',
+      '',
+      '  <span class="kw">async</span> <span class="fn">validateCredentials</span>(email: string, password: string) {',
+      '    <span class="kw">const</span> user = <span class="kw">await</span> prisma.user.<span class="fn">findUnique</span>({ where: { email } });',
+      '    <span class="kw">if</span> (!user) <span class="kw">return</span> <span class="kw">null</span>;',
+      '    <span class="kw">const</span> ok = <span class="kw">await</span> bcrypt.<span class="fn">compare</span>(password, user.passwordHash);',
+      '    <span class="kw">return</span> ok ? user : <span class="kw">null</span>;',
+      '  }',
+      '',
+      '  <span class="kw">async</span> <span class="fn">revokeToken</span>(tokenId: string) {',
+      '    <span class="cm">// TODO: add to Redis blocklist</span>',
+      '    <span class="kw">return</span> prisma.revokedToken.<span class="fn">create</span>({ data: { tokenId } });',
+      '  }',
+      '}',
+      '',
+      '<span class="kw">export const</span> authService = <span class="kw">new</span> <span class="cls">AuthService</span>();',
+    ]
+  },
+  'apps/api/src/services/payment.service.ts': {
+    lang: 'typescript',
+    lines: [
+      '<span class="kw">import</span> Razorpay <span class="kw">from</span> <span class="str">\'razorpay\'</span>;',
+      '<span class="kw">import</span> { prisma } <span class="kw">from</span> <span class="str">\'../lib/prisma\'</span>;',
+      '',
+      '<span class="kw">const</span> razorpay = <span class="kw">new</span> <span class="cls">Razorpay</span>({',
+      '  key_id: process.env.<span class="prop">RAZORPAY_KEY_ID</span>,',
+      '  key_secret: process.env.<span class="prop">RAZORPAY_SECRET</span>,',
+      '});',
+      '',
+      '<span class="kw">export class</span> <span class="cls">PaymentService</span> {',
+      '  <span class="cm">// Creates Razorpay order</span>',
+      '  <span class="kw">async</span> <span class="fn">createOrder</span>(amount: <span class="cls">number</span>, currency = <span class="str">\'INR\'</span>) {',
+      '    <span class="kw">const</span> order = <span class="kw">await</span> razorpay.orders.<span class="fn">create</span>({',
+      '      amount: amount * <span class="num">100</span>, <span class="cm">// paise</span>',
+      '      currency,',
+      '      receipt: `order_${Date.<span class="fn">now</span>()}`,',
+      '    });',
+      '    <span class="kw">await</span> prisma.order.<span class="fn">create</span>({',
+      '      data: { razorpayId: order.id, amount, currency, status: <span class="str">\'created\'</span> }',
+      '    });',
+      '    <span class="kw">return</span> order;',
+      '  }',
+      '',
+      '  <span class="cm">// Verifies webhook signature</span>',
+      '  <span class="fn">verifySignature</span>(body: string, sig: string): <span class="cls">boolean</span> {',
+      '    <span class="kw">const</span> hmac = crypto.<span class="fn">createHmac</span>(<span class="str">\'sha256\'</span>, process.env.<span class="prop">RAZORPAY_SECRET</span>!);',
+      '    <span class="kw">return</span> hmac.<span class="fn">update</span>(body).<span class="fn">digest</span>(<span class="str">\'hex\'</span>) === sig;',
+      '  }',
+      '}',
+    ]
+  }
+};
+
+// ── Utility helpers ────────────────────────────────────────────────────────
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+async function typeText(el, text, speed=28){
+  el.value !== undefined ? (el.value = '') : (el.innerHTML = '');
+  for(let ch of text){
+    el.value !== undefined ? (el.value += ch) : (el.innerHTML += ch);
+    await sleep(speed + Math.random()*20);
+  }
+}
+
+async function typeHTML(el, text, speed=22){
+  el.textContent = '';
+  let visible = '';
+  let i = 0;
+  while(i < text.length){
+    if(text[i] === '<'){
+      let j = text.indexOf('>', i);
+      visible += text.slice(i, j+1);
+      i = j+1;
+    } else {
+      visible += text[i]; i++;
+      el.innerHTML = visible + '<span class="cursor"> </span>';
+      await sleep(speed + Math.random()*18);
+    }
+  }
+  el.innerHTML = visible;
+}
+
+function setSceneTitle(title){
+  const el = document.getElementById('scene-title');
+  el.textContent = title;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function setDot(n){
+  document.querySelectorAll('.sdot').forEach((d,i) => {
+    d.classList.toggle('active', i===n);
+  });
+}
+
+function startRecording(){
+  const btn = document.getElementById('mic-btn');
+  btn.classList.add('recording');
+  btn.textContent = '⏹';
+  document.getElementById('ring1').classList.add('active');
+  document.getElementById('ring2').classList.add('active');
+  document.getElementById('ring3').classList.add('active');
+  document.getElementById('wave-bars').classList.add('active');
+  document.getElementById('voice-label').textContent = '🔴 Listening…';
+}
+
+function stopRecording(){
+  const btn = document.getElementById('mic-btn');
+  btn.classList.remove('recording');
+  btn.classList.add('processing');
+  btn.textContent = '⏳';
+  document.getElementById('ring1').classList.remove('active');
+  document.getElementById('ring2').classList.remove('active');
+  document.getElementById('ring3').classList.remove('active');
+  document.getElementById('wave-bars').classList.remove('active');
+  document.getElementById('voice-label').textContent = '⚡ Processing…';
+}
+
+function readyMic(){
+  const btn = document.getElementById('mic-btn');
+  btn.classList.remove('processing','recording');
+  btn.textContent = '🎙️';
+  document.getElementById('voice-label').textContent = 'Press Space or click mic to ask';
+}
+
+function setSpeaking(on){
+  document.getElementById('speaking-bar').classList.toggle('active', on);
+}
+
+function addTurn(user, app, citations, latency){
+  const t = document.getElementById('transcript');
+  const div = document.createElement('div');
+  div.className = 'turn';
+  let citHTML = citations.map(c => `<div class="cit">📍 ${c}</div>`).join('');
+  div.innerHTML = `
+    <div class="turn-user"><div class="bubble">${user}</div></div>
+    <div class="turn-app">
+      <div class="bubble">${app}</div>
+      ${citations.length ? `<div class="citations">${citHTML}</div>` : ''}
+      <div class="latency">⚡ ${latency}ms</div>
+    </div>`;
+  t.appendChild(div);
+  t.scrollTop = t.scrollHeight;
+}
+
+function showCode(filename, hlStart, hlEnd){
+  const fileData = files[filename];
+  if(!fileData) return;
+
+  // Tabs
+  const tabs = document.getElementById('file-tabs');
+  tabs.innerHTML = '';
+  const tab = document.createElement('div');
+  tab.className = 'tab active';
+  tab.innerHTML = filename.split('/').pop() + ' <span class="dot"></span>';
+  tabs.appendChild(tab);
+
+  // Breadcrumb
+  const bc = document.getElementById('file-breadcrumb');
+  bc.style.display = 'flex';
+  document.getElementById('breadcrumb-path').textContent = '📄 ' + filename;
+  document.getElementById('hl-info').textContent =
+    hlStart ? `Lines ${hlStart}–${hlEnd} highlighted` : '';
+
+  // Build table
+  const table = document.getElementById('code-table');
+  table.style.display = 'table';
+  document.getElementById('empty-state').style.display = 'none';
+  table.innerHTML = '';
+  fileData.lines.forEach((line, idx) => {
+    const ln = idx + 1;
+    const tr = document.createElement('tr');
+    const isHL = hlStart && ln >= hlStart && ln <= hlEnd;
+    if(isHL) tr.classList.add('hl');
+    tr.innerHTML = `<td>${ln}</td><td>${line || '&nbsp;'}</td>`;
+    table.appendChild(tr);
+  });
+
+  // Scroll to highlight
+  if(hlStart){
+    setTimeout(() => {
+      const rows = table.querySelectorAll('tr');
+      const target = rows[Math.max(0, hlStart-3)];
+      if(target) target.scrollIntoView({behavior:'smooth', block:'center'});
+    }, 300);
+  }
+
+  document.getElementById('tab-placeholder') && (document.getElementById('tab-placeholder').style.display='none');
+}
+
+// ── Main demo sequence ─────────────────────────────────────────────────────
+async function startDemo(){
+  document.getElementById('scene-overlay').style.opacity = '0';
+  await sleep(800);
+  document.getElementById('scene-overlay').style.display = 'none';
+
+  // ── SCENE 0: Intro pause ───────────────────────────────────────────────
+  setDot(0);
+  await sleep(1200);
+
+  // ── SCENE 1: Type URL & Index ──────────────────────────────────────────
+  setSceneTitle('Scene 1 — Index a Repo');
+  setDot(0);
+  await sleep(600);
+
+  const urlInput = document.getElementById('repo-url');
+  urlInput.classList.add('typing');
+  await typeText(urlInput, 'https://github.com/Blue-Spade/my-startup-app', 40);
+  urlInput.classList.remove('typing');
+  await sleep(400);
+
+  // Click index
+  document.getElementById('index-btn').textContent = '⚡ Indexing…';
+  document.getElementById('repo-status-badge').style.display = 'inline-block';
+  document.getElementById('progress-bar').style.display = 'block';
+  document.getElementById('progress-label').style.display = 'block';
+  document.getElementById('progress-label').textContent = 'Fetching file tree…';
+  await sleep(600);
+
+  // Animate progress
+  const fill = document.getElementById('progress-fill');
+  const label = document.getElementById('progress-label');
+  for(let p=0; p<=100; p+=3){
+    fill.style.width = p + '%';
+    if(p < 15) label.textContent = 'Fetching file tree…';
+    else if(p < 80) label.textContent = `Embedding ${Math.round(p*0.42)}/42 files…`;
+    else label.textContent = 'Almost ready…';
+    await sleep(60);
+  }
+
+  document.getElementById('index-btn').textContent = '🔄 Re-Index Repo';
+  document.getElementById('repo-status-badge').style.display = 'none';
+  document.getElementById('repo-ready-badge').style.display = 'inline-block';
+  document.getElementById('repo-ready').style.display = 'block';
+  document.getElementById('footer-files').textContent = '📁 42 files · my-startup-app';
+  await sleep(1000);
+
+  // ── SCENE 2: Voice — "How is this project set up?" ─────────────────────
+  setSceneTitle('Scene 2 — Project Overview');
+  setDot(1);
+  await sleep(800);
+
+  startRecording();
+  await sleep(2800);
+  stopRecording();
+  await sleep(1200);
+
+  showCode('apps/api/src/routes/auth.ts', null, null);
+  setSpeaking(true);
+  addTurn(
+    '"How is this project set up?"',
+    'This is a Next.js and Express monorepo. Frontend in <strong>apps/web</strong>, API in <strong>apps/api</strong>. Auth routes handle login via JWT at <strong>routes/auth.ts:9</strong>. Payments via Razorpay in <strong>payment.service.ts</strong>.',
+    ['apps/api/src/routes/auth.ts:9', 'apps/api/src/services/payment.service.ts:11'],
+    1247
+  );
+  document.getElementById('footer-latency').textContent = '1,247ms';
+  await sleep(3200);
+  setSpeaking(false);
+  readyMic();
+  await sleep(1200);
+
+  // ── SCENE 3: Hinglish — "Yeh auth route kahan hai?" ───────────────────
+  setSceneTitle('Scene 3 — Hinglish Query');
+  setDot(2);
+  await sleep(800);
+
+  startRecording();
+  await sleep(2600);
+  stopRecording();
+  await sleep(1200);
+
+  showCode('apps/api/src/routes/auth.ts', 9, 15);
+  setSpeaking(true);
+  addTurn(
+    '"Yeh auth route kahan hai?"',
+    'Auth route is in <strong>apps/api/src/routes/auth.ts at line 9</strong>. It handles POST /login using JWT middleware. The login handler validates credentials then calls generateToken.',
+    ['apps/api/src/routes/auth.ts:9'],
+    1089
+  );
+  document.getElementById('footer-latency').textContent = '1,089ms';
+  document.getElementById('chips-panel').style.display = 'flex';
+  await sleep(3400);
+  setSpeaking(false);
+  readyMic();
+  document.getElementById('chips-panel').style.display = 'none';
+  await sleep(1200);
+
+  // ── SCENE 4: Bug — Token expiry ────────────────────────────────────────
+  setSceneTitle('Scene 4 — Bug Detection');
+  setDot(3);
+  await sleep(800);
+
+  startRecording();
+  await sleep(3200);
+  stopRecording();
+  await sleep(1400);
+
+  showCode('apps/api/src/services/auth.service.ts', 5, 7);
+  setSpeaking(true);
+  addTurn(
+    '"Check login token expiry — any bug?"',
+    '⚠️ Bug found at <strong>auth.service.ts:6</strong>. Tokens have 7-day expiry but do NOT rotate after a password change — old sessions stay valid. Add a Redis blocklist in <strong>revokeToken</strong>.',
+    ['apps/api/src/services/auth.service.ts:6', 'apps/api/src/services/auth.service.ts:25'],
+    1543
+  );
+  document.getElementById('footer-latency').textContent = '1,543ms';
+  await sleep(4000);
+  setSpeaking(false);
+  readyMic();
+  await sleep(1200);
+
+  // ── SCENE 5: Payment flow ───────────────────────────────────────────────
+  setSceneTitle('Scene 5 — Payment Flow');
+  setDot(4);
+  await sleep(800);
+
+  startRecording();
+  await sleep(2800);
+  stopRecording();
+  await sleep(1300);
+
+  showCode('apps/api/src/services/payment.service.ts', 11, 20);
+  setSpeaking(true);
+  addTurn(
+    '"Payment service kaise kaam karta hai?"',
+    'Payments use Razorpay. <strong>createOrder</strong> at line 11 creates an order in paise, saves to Postgres. <strong>verifySignature</strong> at line 22 validates the webhook HMAC — this is correct and secure.',
+    ['apps/api/src/services/payment.service.ts:11', 'apps/api/src/services/payment.service.ts:22'],
+    1821
+  );
+  document.getElementById('footer-latency').textContent = '1,821ms';
+  await sleep(4000);
+  setSpeaking(false);
+  readyMic();
+  await sleep(2000);
+
+  // ── End card ───────────────────────────────────────────────────────────
+  const overlay = document.getElementById('scene-overlay');
+  overlay.innerHTML = `
+    <div style="font-size:56px;">🎙️</div>
+    <h1 style="font-size:40px;font-weight:900;">GitHub Knowledge Assistant</h1>
+    <p style="font-size:16px;color:#64748b;max-width:500px;text-align:center;">
+      Voice-powered code exploration for Indian devs.<br/>
+      Talk to any repo in English or Hinglish.
+    </p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:12px;">
+      <div style="padding:10px 20px;background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.4);border-radius:999px;font-size:13px;color:#a78bfa">🌐 blue-spade.github.io/github-knowledge-assistant</div>
+      <div style="padding:10px 20px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);border-radius:999px;font-size:13px;color:#10b981">⭐ github.com/Blue-Spade/github-knowledge-assistant</div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:16px;">
+      <button onclick="location.reload()" style="padding:12px 28px;background:#7c3aed;color:white;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;">↺ Replay Demo</button>
+    </div>`;
+  overlay.style.opacity = '0';
+  overlay.style.display = 'flex';
+  await sleep(100);
+  overlay.style.opacity = '1';
+}
+</script>
+</body>
+</html>
