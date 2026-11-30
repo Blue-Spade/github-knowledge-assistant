@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GitHub Knowledge Assistant</title>
+<meta name="description" content="Voice-powered GitHub repo explorer for Indian college students and junior devs. Talk to any repo in English or Hinglish." />
+<meta property="og:title" content="🎙️ GitHub Knowledge Assistant" />
+<meta property="og:description" content="Talk to any GitHub repo. Voice-powered code exploration for Indian devs." />
+<meta property="og:type" content="website" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #060b18; --card: #0d1526; --border: #1e2d45;
+    --purple: #7c3aed; --purple-light: #a78bfa; --green: #10b981;
+    --amber: #f59e0b; --text: #f1f5f9; --muted: #64748b;
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 48px;
+    background: rgba(6,11,24,0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .nav-links { display: flex; align-items: center; gap: 24px; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .btn-primary {
+    padding: 10px 24px; background: var(--purple); color: white;
+    border-radius: 10px; font-weight: 600; font-size: 14px;
+    text-decoration: none; transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-ghost {
+    padding: 10px 24px; background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; font-weight: 500; font-size: 14px;
+    text-decoration: none; transition: border-color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--purple-light); color: var(--purple-light); }
+
+  /* Hero */
+  .hero {
+    padding: 160px 48px 100px;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.18) 0%, transparent 60%);
+  }
+  .hero-tag {
+    display: inline-block; padding: 6px 16px; border-radius: 999px;
+    background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3);
+    color: var(--purple-light); font-size: 13px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 32px;
+  }
+  .hero h1 {
+    font-size: 72px; font-weight: 900; line-height: 1.08;
+    letter-spacing: -0.03em; margin-bottom: 24px;
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, var(--purple-light), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero-sub {
+    font-size: 20px; color: var(--muted); max-width: 600px; margin: 0 auto 48px; line-height: 1.6;
+  }
+  .hero-ctas { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 72px; }
+  .pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .pill {
+    padding: 8px 18px; border-radius: 999px; font-size: 13px; font-weight: 500;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted);
+  }
+
+  /* Demo terminal */
+  .demo-section { padding: 0 48px 100px; max-width: 1000px; margin: 0 auto; }
+  .terminal-window {
+    background: #0d1117; border: 1px solid #30363d; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+  }
+  .terminal-bar {
+    display: flex; align-items: center; gap: 8px; padding: 14px 20px;
+    background: #161b22; border-bottom: 1px solid #30363d;
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+  .terminal-title { margin-left: 8px; font-size: 13px; color: #8b949e; font-family: 'JetBrains Mono', monospace; }
+  .terminal-body { padding: 28px; font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 2; }
+  .t-prompt { color: #10b981; } .t-user { color: #f1f5f9; }
+  .t-app { color: #a78bfa; } .t-cite { color: #f59e0b; } .t-dim { color: #484f58; }
+
+  /* Features */
+  .features { padding: 100px 48px; background: rgba(255,255,255,0.01); }
+  .section-title { text-align: center; margin-bottom: 64px; }
+  .section-tag {
+    display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 12px;
+    font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25);
+    color: var(--green); margin-bottom: 16px;
+  }
+  .section-title h2 { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; }
+  .feature-card {
+    padding: 32px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; transition: border-color 0.2s, transform 0.2s;
+  }
+  .feature-card:hover { border-color: rgba(124,58,237,0.4); transform: translateY(-2px); }
+  .feature-icon { font-size: 36px; margin-bottom: 16px; }
+  .feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+  .feature-card p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+  /* Stats */
+  .stats { padding: 80px 48px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; max-width: 900px; margin: 0 auto; text-align: center; }
+  .stat-num { font-size: 48px; font-weight: 900; color: var(--purple-light); line-height: 1; margin-bottom: 8px; }
+  .stat-label { font-size: 14px; color: var(--muted); }
+
+  /* How it works */
+  .how { padding: 100px 48px; background: rgba(255,255,255,0.01); }
+  .steps { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .step {
+    display: flex; align-items: flex-start; gap: 20px;
+    padding: 24px 28px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 16px;
+  }
+  .step-num {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--purple);
+    color: white; font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .step h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .step p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+  /* Stack */
+  .stack-section { padding: 100px 48px; }
+  .stack-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 900px; margin: 0 auto; }
+  .stack-card {
+    padding: 28px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 16px;
+  }
+  .stack-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .tech-pill {
+    display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 12px;
+    font-weight: 600; font-family: 'JetBrains Mono', monospace;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border); margin: 4px;
+  }
+
+  /* CTA */
+  .cta-section {
+    padding: 120px 48px; text-align: center;
+    background: radial-gradient(ellipse at 50% 100%, rgba(124,58,237,0.2) 0%, transparent 60%);
+  }
+  .cta-section h2 { font-size: 56px; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 20px; }
+  .cta-section p { font-size: 18px; color: var(--muted); margin-bottom: 48px; }
+  .cta-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn-large {
+    padding: 16px 40px; font-size: 16px; font-weight: 700; border-radius: 14px;
+    text-decoration: none; transition: all 0.2s;
+  }
+  .btn-large.primary { background: var(--purple); color: white; }
+  .btn-large.primary:hover { background: #6d28d9; transform: translateY(-1px); }
+  .btn-large.ghost {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text);
+  }
+  .btn-large.ghost:hover { border-color: var(--purple-light); }
+
+  /* Footer */
+  footer {
+    padding: 40px 48px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    color: var(--muted); font-size: 13px;
+  }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--purple-light); }
+
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 42px; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .stack-grid { grid-template-columns: 1fr; }
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 120px 24px 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo">🎙️ <span>GitHub Knowledge Assistant</span></div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#stack">Stack</a>
+    <a href="./pitch-deck.html">Pitch Deck</a>
+    <a href="https://github.com/Blue-Spade/github-knowledge-assistant" target="_blank" class="btn-ghost">⭐ GitHub</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-tag">🚀 Open Source · Built for Indian Devs</div>
+  <h1>Talk to Any<br/><span class="gradient-text">GitHub Repo.</span></h1>
+  <p class="hero-sub">
+    Voice-powered code exploration. Paste a GitHub URL, ask in English or Hinglish,
+    get instant answers with <strong style="color: var(--text);">exact line citations</strong> in under 2.5 seconds.
+  </p>
+  <div class="hero-ctas">
+    <a href="https://github.com/Blue-Spade/github-knowledge-assistant" target="_blank" class="btn-primary btn-large">⭐ Star on GitHub</a>
+    <a href="./pitch-deck.html" class="btn-ghost btn-large">🎯 View Pitch Deck</a>
+  </div>
+  <div class="pills">
+    <div class="pill">🎙️ Whisper STT</div>
+    <div class="pill">🧠 RAG + GPT-4o</div>
+    <div class="pill">📍 Line Citations</div>
+    <div class="pill">🌐 Hinglish Ready</div>
+    <div class="pill">⚡ &lt;2.5s Latency</div>
+    <div class="pill">🐳 Docker Compose</div>
+  </div>
+</section>
+
+<!-- Demo Terminal -->
+<section class="demo-section">
+  <div class="terminal-window">
+    <div class="terminal-bar">
+      <div class="dot dot-red"></div>
+      <div class="dot dot-yellow"></div>
+      <div class="dot dot-green"></div>
+      <span class="terminal-title">github-knowledge-assistant — voice session</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-dim">$</span> <span style="color:#a78bfa">Repo indexed:</span> <span class="t-user">42 files · Blue-Spade/my-startup-app</span></div>
+      <div><span class="t-app">🎙 "Repo ready — 42 files loaded. Ask about structure, bugs, or commits."</span></div>
+      <div style="height:16px"></div>
+      <div><span class="t-prompt">You:</span> <span class="t-user">"Yeh auth route kahan hai?"</span></div>
+      <div><span class="t-app">App: "Authentication route is in </span><span class="t-cite">apps/api/src/routes/auth.ts:24</span><span class="t-app">. It uses JWT middleware with 7-day expiry."</span></div>
+      <div><span class="t-dim">    → Code viewer jumps to auth.ts line 24 ✓</span></div>
+      <div style="height:16px"></div>
+      <div><span class="t-prompt">You:</span> <span class="t-user">"Check login token expiry — any bug?"</span></div>
+      <div><span class="t-app">App: "JWT tokens don't rotate after password change. Sessions persist. Bug at </span><span class="t-cite">auth.service.ts:18</span><span class="t-app">."</span></div>
+      <div style="height:16px"></div>
+      <div><span class="t-prompt">You:</span> <span class="t-user">"Last 3 commits and a quick setup guide?"</span></div>
+      <div><span class="t-app">App: "Latest commits: Added Redis cache, fixed CORS, updated Prisma schema. SETUP.md generated and ready to download."</span></div>
+      <div><span class="t-dim">    ⚡ 1,847ms · Citations: auth.service.ts:18 · routes/auth.ts:24</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="stats">
+  <div class="stats-grid">
+    <div>
+      <div class="stat-num">1.5M+</div>
+      <div class="stat-label">Target users in India</div>
+    </div>
+    <div>
+      <div class="stat-num">50%</div>
+      <div class="stat-label">Faster code understanding</div>
+    </div>
+    <div>
+      <div class="stat-num">&lt;2.5s</div>
+      <div class="stat-label">Voice-to-answer latency</div>
+    </div>
+    <div>
+      <div class="stat-num">60%+</div>
+      <div class="stat-label">Sessions use 3+ voice turns</div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+  <div class="section-title">
+    <div class="section-tag">Features</div>
+    <h2>Everything You Need to<br/><span class="gradient-text">Understand Any Codebase.</span></h2>
+  </div>
+  <div class="grid-3">
+    <div class="feature-card">
+      <div class="feature-icon">🎙️</div>
+      <h3>Multilingual Voice Input</h3>
+      <p>OpenAI Whisper handles Hindi, Tamil, Telugu, and English — plus mixed Hinglish/Tanglish naturally. Regional accents understood.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📍</div>
+      <h3>Exact Line Citations</h3>
+      <p>Every answer cites the precise file and line numbers. The code viewer jumps there instantly. No guessing, no searching.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🧠</div>
+      <h3>RAG-Powered Answers</h3>
+      <p>Your repo is chunked, embedded, and stored in Qdrant. GPT-4o answers are grounded in real code — not hallucinations.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🗣️</div>
+      <h3>Spoken Replies</h3>
+      <p>Answers are spoken aloud in under 60 words. Never reads raw code or punctuation. Clear, natural, designed for voice-first use.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📋</div>
+      <h3>Commit Summaries</h3>
+      <p>Ask "last 5 commits" and get a plain-language summary of what changed, who changed it, and why — spoken and displayed.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📄</div>
+      <h3>Auto SETUP.md</h3>
+      <p>Ask for a setup guide and get a downloadable SETUP.md automatically drafted from your repo's actual config files and structure.</p>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="how" id="how">
+  <div class="section-title">
+    <div class="section-tag">How It Works</div>
+    <h2>Four Steps.<br/><span class="gradient-text">Zero Friction.</span></h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h4>📥 Paste the GitHub URL & Index</h4>
+        <p>Paste any public (or private with PAT) GitHub URL. The app fetches the file tree via GitHub API, chunks every file into 512-token segments, embeds them with text-embedding-3-small, and stores them in Qdrant.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h4>🎙️ Press Space & Ask</h4>
+        <p>Hold Spacebar (or click the mic). Speak in any language. Whisper-1 transcribes it. Hinglish/Tanglish phrases are normalised. Your query is embedded and matched against the top 8 most relevant code chunks.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h4>🧠 Get a Grounded Answer</h4>
+        <p>GPT-4o (Claude 3.5 fallback) reads the retrieved chunks and generates a ≤60-word spoken reply with exact file:line citations. The answer is converted to speech and played immediately.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h4>📍 Code Jumps to the Answer</h4>
+        <p>The code viewer highlights the exact lines referenced in the answer. No manual searching. Eyes stay on code, hands stay free.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stack -->
+<section class="stack-section" id="stack">
+  <div class="section-title">
+    <div class="section-tag">Tech Stack</div>
+    <h2>Production-Grade.<br/><span class="gradient-text">Fully Open Source.</span></h2>
+  </div>
+  <div class="stack-grid">
+    <div class="stack-card">
+      <h4 style="color: var(--purple-light);">🖥 Frontend</h4>
+      <span class="tech-pill">Next.js 15</span>
+      <span class="tech-pill">Tailwind CSS</span>
+      <span class="tech-pill">shadcn/ui</span>
+      <span class="tech-pill">Shiki</span>
+      <span class="tech-pill">Framer Motion</span>
+      <span class="tech-pill">Zustand</span>
+      <span class="tech-pill">MediaRecorder API</span>
+    </div>
+    <div class="stack-card">
+      <h4 style="color: var(--green);">⚙️ Backend</h4>
+      <span class="tech-pill">Node.js + Express</span>
+      <span class="tech-pill">TypeScript</span>
+      <span class="tech-pill">Prisma ORM</span>
+      <span class="tech-pill">PostgreSQL</span>
+      <span class="tech-pill">Redis</span>
+      <span class="tech-pill">Docker Compose</span>
+    </div>
+    <div class="stack-card">
+      <h4 style="color: var(--amber);">🤖 AI Pipeline</h4>
+      <span class="tech-pill">Whisper-1 STT</span>
+      <span class="tech-pill">text-embedding-3-small</span>
+      <span class="tech-pill">GPT-4o</span>
+      <span class="tech-pill">Claude 3.5</span>
+      <span class="tech-pill">OpenAI TTS</span>
+      <span class="tech-pill">ElevenLabs</span>
+    </div>
+    <div class="stack-card">
+      <h4 style="color: #38bdf8);">🔍 Vector Search</h4>
+      <span class="tech-pill">Qdrant</span>
+      <span class="tech-pill">Pinecone (alt)</span>
+      <span class="tech-pill">Cosine Similarity</span>
+      <span class="tech-pill">512-token chunks</span>
+      <span class="tech-pill">64-token overlap</span>
+      <span class="tech-pill">Top-8 retrieval</span>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to Talk to Your Repo?</h2>
+  <p>Open source, fully documented, deploy in minutes. Built for Indian developers.</p>
+  <div class="cta-btns">
+    <a href="https://github.com/Blue-Spade/github-knowledge-assistant" target="_blank" class="btn-large primary">⭐ Star on GitHub</a>
+    <a href="./pitch-deck.html" class="btn-large ghost">🎯 View Full Pitch Deck</a>
+    <a href="https://github.com/Blue-Spade/github-knowledge-assistant#quick-start" target="_blank" class="btn-large ghost">📚 Quick Start Guide</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div>🎙️ <strong>GitHub Knowledge Assistant</strong> · MIT License</div>
+  <div style="display: flex; gap: 24px;">
+    <a href="https://github.com/Blue-Spade/github-knowledge-assistant">GitHub</a>
+    <a href="./pitch-deck.html">Pitch Deck</a>
+    <a href="https://github.com/Blue-Spade">Blue-Spade</a>
+  </div>
+</footer>
+
+</body>
+</html>
