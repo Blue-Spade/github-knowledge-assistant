@@ -1,0 +1,80 @@
+// Prisma Schema — GitHub Knowledge Assistant
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Repo {
+  id          String   @id @default(uuid())
+  url         String   @unique
+  owner       String
+  name        String
+  branch      String   @default("main")
+  filesCount  Int      @default(0)
+  chunksCount Int      @default(0)
+  status      RepoStatus @default(PENDING)
+  indexedAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sessions    VoiceSession[]
+  files       RepoFile[]
+
+  @@index([url])
+  @@map("repos")
+}
+
+model RepoFile {
+  id        String   @id @default(uuid())
+  repoId    String
+  path      String
+  language  String?
+  size      Int
+  linesCount Int     @default(0)
+  createdAt DateTime @default(now())
+
+  repo      Repo     @relation(fields: [repoId], references: [id], onDelete: Cascade)
+
+  @@unique([repoId, path])
+  @@index([repoId])
+  @@map("repo_files")
+}
+
+model VoiceSession {
+  id        String   @id @default(uuid())
+  repoId    String
+  turns     VoiceTurn[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  repo      Repo     @relation(fields: [repoId], references: [id], onDelete: Cascade)
+
+  @@map("voice_sessions")
+}
+
+model VoiceTurn {
+  id           String   @id @default(uuid())
+  sessionId    String
+  transcript   String
+  spokenReply  String
+  citations    String[]
+  highlights   Json
+  latencyMs    Int?
+  createdAt    DateTime @default(now())
+
+  session      VoiceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("voice_turns")
+}
+
+enum RepoStatus {
+  PENDING
+  INDEXING
+  READY
+  FAILED
+}

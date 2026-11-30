@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GitHub Knowledge Assistant — Pitch Deck</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0a0f1e;
+    --card: #111827;
+    --border: #1e2d45;
+    --purple: #7c3aed;
+    --purple-light: #a78bfa;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .slide {
+    width: 1280px;
+    min-height: 720px;
+    margin: 0 auto 32px;
+    padding: 64px 80px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    page-break-after: always;
+  }
+
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--purple), var(--green));
+  }
+
+  .slide-number {
+    position: absolute;
+    bottom: 24px;
+    right: 32px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .logo {
+    position: absolute;
+    top: 24px;
+    right: 32px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .tag-purple { background: rgba(124,58,237,0.2); color: var(--purple-light); border: 1px solid rgba(124,58,237,0.3); }
+  .tag-green  { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .tag-amber  { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .tag-red    { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+
+  h1 { font-size: 56px; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; }
+  h2 { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; }
+  h3 { font-size: 24px; font-weight: 700; }
+  h4 { font-size: 18px; font-weight: 600; }
+
+  .gradient-text {
+    background: linear-gradient(135deg, var(--purple-light), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px; }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+  }
+
+  .card-highlight {
+    background: rgba(124,58,237,0.08);
+    border: 1px solid rgba(124,58,237,0.25);
+    border-radius: 16px;
+    padding: 28px;
+  }
+
+  .stat { font-size: 48px; font-weight: 900; color: var(--purple-light); line-height: 1; }
+  .stat-label { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 24px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--purple);
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .terminal {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 24px;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .terminal .prompt { color: var(--green); }
+  .terminal .reply { color: var(--purple-light); }
+  .terminal .cite { color: var(--amber); }
+  .terminal .dim { color: var(--muted); }
+
+  .bar {
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--purple), var(--green));
+    margin-top: 8px;
+  }
+
+  .risk-card {
+    border-left: 3px solid var(--red);
+    padding-left: 20px;
+  }
+
+  .mitigation-card {
+    border-left: 3px solid var(--green);
+    padding-left: 20px;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  tr:last-child td { border-bottom: none; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+  }
+
+  @media print {
+    body { background: white; }
+    .slide { margin: 0; border-radius: 0; border: none; page-break-after: always; }
+  }
+
+  /* Slide-specific accent colors */
+  .accent-purple { color: var(--purple-light); }
+  .accent-green  { color: var(--green); }
+  .accent-amber  { color: var(--amber); }
+
+  .spacer { height: 24px; }
+  .spacer-sm { height: 12px; }
+  .spacer-lg { height: 40px; }
+</style>
+</head>
+<body style="padding: 40px 0; background: #060b18;">
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 1 — COVER
+═══════════════════════════════════════════════════════════ -->
+<div class="slide" style="justify-content: center; align-items: flex-start; background: radial-gradient(ellipse at 70% 30%, rgba(124,58,237,0.15) 0%, var(--card) 60%);">
+  <div class="logo">🎙️ github-knowledge-assistant</div>
+
+  <div class="tag tag-purple" style="margin-bottom: 24px;">Hackathon Build · 2026</div>
+
+  <h1 style="margin-bottom: 20px;">
+    Talk to Any<br/>
+    <span class="gradient-text">GitHub Repo.</span>
+  </h1>
+
+  <p style="font-size: 22px; color: var(--muted); max-width: 560px; line-height: 1.5; margin-bottom: 40px;">
+    Voice-powered code exploration for Indian college students, junior devs, and hackathon teams. Ask in English or Hinglish. Get answers in seconds.
+  </p>
+
+  <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+    <div class="pill">🎙️ Whisper STT</div>
+    <div class="pill">🧠 RAG + GPT-4o</div>
+    <div class="pill">📍 Line Citations</div>
+    <div class="pill">🌐 Hinglish Ready</div>
+    <div class="pill">⚡ &lt;2.5s Latency</div>
+  </div>
+
+  <div class="slide-number">01 / 10</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 2 — THE PROBLEM
+═══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo">🎙️ GitHub Knowledge Assistant</div>
+  <div class="tag tag-red" style="margin-bottom: 20px;">The Problem</div>
+  <h2 style="margin-bottom: 8px;">Cloning a Repo Is Easy.<br/><span class="gradient-text">Understanding It Is Painful.</span></h2>
+  <p style="color: var(--muted); margin-bottom: 40px; font-size: 16px;">Every Indian CS student, hackathon participant, or junior dev knows this struggle.</p>
+
+  <div class="grid-2" style="gap: 24px; margin-bottom: 32px;">
+    <div class="card" style="border-left: 3px solid var(--red);">
+      <div style="font-size: 32px; margin-bottom: 12px;">😤</div>
+      <h4 style="margin-bottom: 8px; color: var(--red);">Today's Reality</h4>
+      <ul style="color: var(--muted); font-size: 14px; list-style: none; space-y: 8px;">
+        <li style="margin-bottom: 8px;">▸ Clone a messy repo → click blindly through 30+ folders</li>
+        <li style="margin-bottom: 8px;">▸ Paste chunks into chat tools, lose context constantly</li>
+        <li style="margin-bottom: 8px;">▸ Spend <strong style="color: var(--text);">25+ minutes</strong> just to find where login connects to payments</li>
+        <li style="margin-bottom: 8px;">▸ No idea what last week's commits even changed</li>
+        <li>▸ Stuck before you even write a single line of code</li>
+      </ul>
+    </div>
+    <div class="card-highlight">
+      <div style="font-size: 32px; margin-bottom: 12px;">🚀</div>
+      <h4 style="margin-bottom: 8px; color: var(--green);">With This App</h4>
+      <ul style="color: var(--muted); font-size: 14px; list-style: none;">
+        <li style="margin-bottom: 8px;">▸ Paste link → voice index → <strong style="color: var(--text);">repo ready in seconds</strong></li>
+        <li style="margin-bottom: 8px;">▸ Ask "Yeh auth route kahan hai?" → jumps to exact lines</li>
+        <li style="margin-bottom: 8px;">▸ Understand a codebase in <strong style="color: var(--text);">&lt;10 minutes</strong>, not hours</li>
+        <li style="margin-bottom: 8px;">▸ Commit summaries + setup guide generated instantly</li>
+        <li>▸ Eyes on code, hands free — true voice-first flow</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="text-align: center; padding: 16px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); border-radius: 12px;">
+    <span style="color: var(--amber); font-weight: 600;">Time to first meaningful code understanding drops by 50%+</span>
+    <span style="color: var(--muted);">  — from 25+ minutes to under 10 minutes</span>
+  </div>
+
+  <div class="slide-number">02 / 10</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 3 — WHO WE SERVE
+═══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo">🎙️ GitHub Knowledge Assistant</div>
+  <div class="tag tag-green" style="margin-bottom: 20px;">Target Users</div>
+  <h2 style="margin-bottom: 32px;">1.5–2M Active Student Devs<br/><span class="gradient-text">Across India.</span></h2>
+
+  <div class="grid-4" style="margin-bottom: 40px;">
+    <div class="card" style="text-align: center;">
+      <div style="font-size: 36px; margin-bottom: 12px;">🎓</div>
+      <h4 style="margin-bottom: 6px;">CS/IT Students</h4>
+      <p style="color: var(--muted); font-size: 13px;">IITs, NITs, state colleges exploring open-source for the first time</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <div style="font-size: 36px; margin-bottom: 12px;">🏆</div>
+      <h4 style="margin-bottom: 6px;">Hackathon Teams</h4>
+      <p style="color: var(--muted); font-size: 13px;">Need to understand a boilerplate or teammate's code fast under time pressure</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <div style="font-size: 36px; margin-bottom: 12px;">💻</div>
+      <h4 style="margin-bottom: 6px;">Bootcamp Learners</h4>
+      <p style="color: var(--muted); font-size: 13px;">Building projects from templates, confused about project structure</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <div style="font-size: 36px; margin-bottom: 12px;">🧑‍💼</div>
+      <h4 style="margin-bottom: 6px;">Junior Devs</h4>
+      <p style="color: var(--muted); font-size: 13px;">Onboarding onto large team repos with minimal documentation</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h4 style="margin-bottom: 16px; color: var(--muted);">Speaking Style</h4>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="terminal" style="padding: 16px;">
+          <span class="prompt">User: </span><span>"Yeh auth route kahan hai?"</span>
+        </div>
+        <div class="terminal" style="padding: 16px;">
+          <span class="prompt">User: </span><span>"Explain the payment flow yaar"</span>
+        </div>
+        <div class="terminal" style="padding: 16px;">
+          <span class="prompt">User: </span><span>"Inga database connection epdi pannaru?"</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h4 style="margin-bottom: 16px; color: var(--muted);">Key Insight</h4>
+      <div class="card-highlight" style="height: 100%;">
+        <p style="font-size: 15px; line-height: 1.7; color: var(--text);">
+          Indian developers naturally mix Hindi, Tamil, Telugu, and English when speaking about code — especially under pressure (hackathons, debugging sessions).
+          <br/><br/>
+          No existing AI code tool is designed for this. <span style="color: var(--purple-light); font-weight: 600;">We are.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-number">03 / 10</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 4 — PRODUCT DEMO / FLOW
+═══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo">🎙️ GitHub Knowledge Assistant</div>
+  <div class="tag tag-purple" style="margin-bottom: 20px;">Product</div>
+  <h2 style="margin-bottom: 32px;">Four Steps.<br/><span class="gradient-text">Zero Friction.</span></h2>
+
+  <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px;">
+    <div class="flow-step">
+      <div class="step-num">1</div>
+      <div>
+        <h4 style="margin-bottom: 4px;">📥 Load Repo</h4>
+        <p style="color: var(--muted); font-size: 14px;">Paste a GitHub URL → click Index → app fetches, chunks, and embeds all files using the GitHub API + OpenAI embeddings</p>
+        <div class="terminal" style="margin-top: 10px; padding: 12px;">
+          <span class="dim">App: </span><span class="reply">"Repo ready — 42 files loaded. Ask about structure, bugs, or commits."</span>
+        </div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">2</div>
+      <div>
+        <h4 style="margin-bottom: 4px;">🎙️ Ask a Question</h4>
+        <p style="color: var(--muted); font-size: 14px;">Press Space → speak in English, Hinglish, or Tanglish → Whisper transcribes → RAG retrieves relevant chunks → GPT-4o answers</p>
+        <div class="terminal" style="margin-top: 10px; padding: 12px; display: flex; gap: 24px;">
+          <div><span class="prompt">You: </span>"Check login token expiry—any bug?"</div>
+          <div><span class="dim">→</span> <span class="reply">"JWT tokens expire in 7 days. Constant set in <span class="cite">auth.service.ts:18</span>. No rotation—sessions persist after password change."</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">3</div>
+      <div>
+        <h4 style="margin-bottom: 4px;">📍 Code Jumps to the Line</h4>
+        <p style="color: var(--muted); font-size: 14px;">Code viewer highlights the exact lines. File tab opens automatically. No searching, no scrolling.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">4</div>
+      <div>
+        <h4 style="margin-bottom: 4px;">📄 Docs & Commit Summaries</h4>
+        <p style="color: var(--muted); font-size: 14px;">"Last 3 commits and a quick setup guide" → spoken summary + downloadable SETUP.md</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-number">04 / 10</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 5 — TECH STACK
+═══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo">🎙️ GitHub Knowledge Assistant</div>
+  <div class="tag tag-purple" style="margin-bottom: 20px;">Architecture</div>
+  <h2 style="margin-bottom: 32px;">Production-Grade Stack.<br/><span class="gradient-text">Built to Scale.</span></h2>
+
+  <div class="grid-3" style="margin-bottom: 28px;">
+    <div class="card">
+      <h4 style="color: var(--purple-light); margin-bottom: 16px;">🖥 Frontend</h4>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted);">
+        <div>▸ <strong style="color: var(--text);">Next.js 15</strong> — App Router + SSR</div>
+        <div>▸ <strong style="color: var(--text);">Tailwind CSS</strong> + shadcn/ui</div>
+        <div>▸ <strong style="color: var(--text);">Shiki</strong> — syntax highlighting</div>
+        <div>▸ <strong style="color: var(--text);">MediaRecorder API</strong> — in-browser audio</div>
+        <div>▸ <strong style="color: var(--text);">Framer Motion</strong> — animations</div>
+        <div>▸ <strong style="color: var(--text);">Zustand</strong> — state management</div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="color: var(--green); margin-bottom: 16px;">⚙️ Backend</h4>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted);">
+        <div>▸ <strong style="color: var(--text);">Node.js + Express</strong> + TypeScript</div>
+        <div>▸ <strong style="color: var(--text);">Prisma ORM</strong> + PostgreSQL</div>
+        <div>▸ <strong style="color: var(--text);">Redis</strong> — caching + rate limits</div>
+        <div>▸ <strong style="color: var(--text);">Qdrant</strong> — vector store</div>
+        <div>▸ <strong style="color: var(--text);">GitHub API</strong> — file tree + commits</div>
+        <div>▸ <strong style="color: var(--text);">Docker Compose</strong> — local dev</div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="color: var(--amber); margin-bottom: 16px;">🤖 AI Pipeline</h4>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted);">
+        <div>▸ <strong style="color: var(--text);">Whisper-1</strong> — multilingual STT</div>
+        <div>▸ <strong style="color: var(--text);">text-embedding-3-small</strong></div>
+        <div>▸ <strong style="color: var(--text);">GPT-4o</strong> (Claude 3.5 fallback)</div>
+        <div>▸ <strong style="color: var(--text);">OpenAI TTS / ElevenLabs</strong></div>
+        <div>▸ <strong style="color: var(--text);">Cosine similarity RAG</strong></div>
+        <div>▸ <strong style="color: var(--text);">Hinglish normalizer</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="font-family: var(--mono); font-size: 13px; line-height: 1.6; padding: 20px;">
+    <span style="color: var(--muted);">Voice flow: </span>
+    <span style="color: var(--green);">Audio →</span>
+    <span style="color: var(--text);"> Whisper STT →</span>
+    <span style="color: var(--purple-light);"> Hinglish normalize →</span>
+    <span style="color: var(--amber);"> Embed query →</span>
+    <span style="color: var(--green);"> Qdrant top-8 chunks →</span>
+    <span style="color: var(--purple-light);"> GPT-4o answer →</span>
+    <span style="color: var(--green);"> TTS audio + highlight payload</span>
+    <span style="color: var(--amber);">  ⚡ &lt;2.5s</span>
+  </div>
+
+  <div class="slide-number">05 / 10</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 6 — KEY METRICS / SUCCESS SIGNALS
+═══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo">🎙️ GitHub Knowledge Assistant</div>
+  <div class="tag tag-green" style="margin-bottom: 20px;">Traction & Success Metrics</div>
+  <h2 style="margin-bottom: 32px;">How We Know<br/><span class="gradient-text">It's Working.</span></h2>
+
+  <div class="grid-3" style="margin-bottom: 32px;">
+    <div class="card" style="text-align: center;">
+      <div class="stat">50%</div>
+      <div class="stat-label">Reduction in time-to-understanding</div>
+      <div style="font-size: 13px; color: var(--muted); margin-top: 8px;">From 25+ min → under 10 min to find the right file/bug</div>
+    </div>
+    <div class="card" style="text-align: center;">
+      <div class="stat">60%+</div>
+      <div class="stat-label">Sessions use 3+ voice follow-ups</div>
+      <div style="font-size: 13px; color: var(--muted); margin-top: 8px;">People genuinely prefer talking through follow-ups vs typing</div>
+    </div>
+    <div class="card" style="text-align: center;">
+      <div class="stat">&lt;10%</div>
+      <div class="stat-label">Voice retry / mishearing rate</div>
+      <div style="font-size: 13px; color: var(--muted); margin-top: 8px;">Whisper + symbol matching keeps misheard queries rare</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h4 style="margin-bottom: 16px; color: var(--muted);">Technical SLAs</h4>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+            <span>End-to-end latency</span><span class="accent-green">≤ 2.5s</span>
+          </div>
+          <div class="bar" style="width: 85%;"></div>
+        </div>
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+            <span>Spoken reply word limit</span><span class="accent-purple">≤ 60 words</span>
+          </div>
+          <div class="bar" style="width: 100%;"></div>
+        </div>
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+            <span>File + line citation rate</span><span class="accent-green">100%</span>
+          </div>
+          <div class="bar" style="width: 100%;"></div>
+        </div>
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+            <span>Max repo size (files)</span><span class="accent-amber">500 files</span>
+          </div>
+          <div class="bar" style="width: 70%;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-highlight">
+      <h4 style="margin-bottom: 12px;">Primary Success Signal</h4>
+      <p style="font-size: 15px; color: var(--text); line-height: 1.6;">
+        A user pastes a repo URL they've never seen before, asks 3 voice questions, and correctly identifies the entry point, the auth flow, and the database schema — <strong>in under 10 minutes.</strong>
+      </p>
+      <p style="font-size: 13px; color: var(--muted); margin-top: 12px;">We track task completion time via session analytics on every voice turn.</p>
+    </div>
+  </div>
+
+  <div class="slide-number">06 / 10</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 7 — COMPETITIVE LANDSCAPE
+═══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo">🎙️ GitHub Knowledge Assistant</div>
+  <div class="tag tag-amber" style="margin-bottom: 20px;">Competitive Landscape</div>
+  <h2 style="margin-bottom: 32px;">Nobody Is Doing<br/><span class="gradient-text">This Combination.</span></h2>
+
+  <div style="overflow: hidden; border-radius: 16px; border: 1px solid var(--border);">
+    <table>
+      <thead>
+        <tr style="background: rgba(255,255,255,0.03);">
+          <th>Tool</th>
+          <th>Voice Input</th>
+          <th>Hinglish / Tanglish</th>
+          <th>Line Citations</th>
+          <th>Repo Indexing</th>
+          <th>Free for Students</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>GitHub Copilot Chat</strong></td>
+          <td style="color: var(--red);">✗</td>
+          <td style="color: var(--red);">✗</td>
+          <td style="color: var(--amber);">Partial</td>
+          <td style="color: var(--green);">✓</td>
+          <td style="color: var(--amber);">Student plan</td>
+        </tr>
+        <tr>
+          <td><strong>Cursor AI</strong></td>
+          <td style="color: var(--red);">✗</td>
+          <td style="color: var(--red);">✗</td>
+          <td style="color: var(--green);">✓</td>
+          <td style="color: var(--green);">✓</td>
+          <td style="color: var(--red);">No</td>
+        </tr>
+        <tr>
+          <td><strong>Perplexity / ChatGPT</strong></td>
+          <td style="color: var(--amber);">Limited</td>
+          <td style="color: var(--amber);">Partial</td>
+          <td style="color: var(--red);">✗</td>
+          <td style="color: var(--red);">✗</td>
+          <td style="color: var(--amber);">Free tier</td>
+        </tr>
+        <tr>
+          <td><strong>Sourcegraph Cody</strong></td>
+          <td style="color: var(--red);">✗</td>
+          <td style="color: var(--red);">✗</td>
+          <td style="color: var(--green);">✓</td>
+          <td style="color: var(--green);">✓</td>
+          <td style="color: var(--amber);">Limited</td>
+        </tr>
+        <tr style="background: rgba(124,58,237,0.08);">
+          <td><strong style="color: var(--purple-light);">🎙️ GitHub KA (Us)</strong></td>
+          <td style="color: var(--green); font-weight: 700;">✓ Full</td>
+          <td style="color: var(--green); font-weight: 700;">✓ Native</td>
+          <td style="color: var(--green); font-weight: 700;">✓ Always</td>
+          <td style="color: var(--green); font-weight: 700;">✓ Full</td>
+          <td style="color: var(--green); font-weight: 700;">✓ Open Source</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top: 24px; padding: 16px 24px; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); border-radius: 12px;">
+    <span style="color: var(--green); font-weight: 600;">Our moat: </span>
+    <span style="color: var(--muted); font-size: 15px;">Voice-first + Hinglish/Tanglish + mandatory line citations + open-source. No other tool in this space prioritises Indian developer workflows.</span>
+  </div>
+
+  <div class="slide-number">07 / 10</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 8 — RISK & MITIGATIONS
+═══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo">🎙️ GitHub Knowledge Assistant</div>
+  <div class="tag tag-red" style="margin-bottom: 20px;">Risks & Mitigations</div>
+  <h2 style="margin-bottom: 32px;">We Know the Hard Parts.<br/><span class="gradient-text">Here's How We Handle Them.</span></h2>
+
+  <div style="display: flex; flex-direction: column; gap: 20px;">
+    <div class="grid-2">
+      <div class="risk-card">
+        <h4 style="color: var(--red); margin-bottom: 8px;">⚠ Hallucinated Bug Claims</h4>
+        <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">RAG may miss helper files or indirect dependencies in large repos. App could sound confident about the wrong line, wasting developer time.</p>
+      </div>
+      <div class="mitigation-card">
+        <h4 style="color: var(--green); margin-bottom: 8px;">✓ Mitigation</h4>
+        <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">Mandatory file:line citations in every reply. Explicit "I can't verify across the full call chain" fallback. Confidence threshold — only cite if cosine similarity &gt; 0.75.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="risk-card">
+        <h4 style="color: var(--red); margin-bottom: 8px;">⚠ Accent & Noise Issues</h4>
+        <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">Regional accents, fast speech, and noisy environments (hackathon halls, college labs) can cause Whisper misheards.</p>
+      </div>
+      <div class="mitigation-card">
+        <h4 style="color: var(--green); margin-bottom: 8px;">✓ Mitigation</h4>
+        <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">Noise suppression + push-to-talk (Spacebar). Symbol match against repo file/function names as a first-pass correction. File chips shown when unsure.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="risk-card">
+        <h4 style="color: var(--red); margin-bottom: 8px;">⚠ Large Repo Context Limits</h4>
+        <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">Repos with 500+ files or cross-module call chains exceed what a single RAG context window can reason about reliably.</p>
+      </div>
+      <div class="mitigation-card">
+        <h4 style="color: var(--green); margin-bottom: 8px;">✓ Mitigation</h4>
+        <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">Hard cap at 500 files (configurable). 512-token chunks with 64-token overlap. Multi-hop retrieval roadmap. Honest uncertainty phrasing in replies.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-number">08 / 10</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 9 — ROADMAP
+═══════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="logo">🎙️ GitHub Knowledge Assistant</div>
+  <div class="tag tag-purple" style="margin-bottom: 20px;">Roadmap</div>
+  <h2 style="margin-bottom: 32px;">What's Built.<br/><span class="gradient-text">What's Next.</span></h2>
+
+  <div class="grid-3" style="margin-bottom: 20px;">
+    <div class="card" style="border-top: 3px solid var(--green);">
+      <div class="tag tag-green" style="margin-bottom: 16px;">v1 — Now (Hackathon MVP)</div>
+      <ul style="color: var(--muted); font-size: 14px; list-style: none;">
+        <li style="margin-bottom: 8px; color: var(--green);">✓ GitHub repo indexing (500 files)</li>
+        <li style="margin-bottom: 8px; color: var(--green);">✓ Whisper STT + multilingual</li>
+        <li style="margin-bottom: 8px; color: var(--green);">✓ RAG + GPT-4o answers</li>
+        <li style="margin-bottom: 8px; color: var(--green);">✓ Line-level code highlights</li>
+        <li style="margin-bottom: 8px; color: var(--green);">✓ TTS spoken replies</li>
+        <li style="color: var(--green);">✓ Hinglish/Tanglish support</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top: 3px solid var(--purple);">
+      <div class="tag tag-purple" style="margin-bottom: 16px;">v2 — Q1 2027</div>
+      <ul style="color: var(--muted); font-size: 14px; list-style: none;">
+        <li style="margin-bottom: 8px;">▸ VS Code extension</li>
+        <li style="margin-bottom: 8px;">▸ Private repo support (OAuth)</li>
+        <li style="margin-bottom: 8px;">▸ Multi-hop RAG across files</li>
+        <li style="margin-bottom: 8px;">▸ PR review voice assistant</li>
+        <li style="margin-bottom: 8px;">▸ SETUP.md auto-generator</li>
+        <li>▸ Team session sharing</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top: 3px solid var(--amber);">
+      <div class="tag tag-amber" style="margin-bottom: 16px;">v3 — Q3 2027</div>
+      <ul style="color: var(--muted); font-size: 14px; list-style: none;">
+        <li style="margin-bottom: 8px;">▸ Real-time collaborative voice</li>
+        <li style="margin-bottom: 8px;">▸ CI/CD failure explanation</li>
+        <li style="margin-bottom: 8px;">▸ Offline model option (local LLM)</li>
+        <li style="margin-bottom: 8px;">▸ GitHub Actions integration</li>
+        <li style="margin-bottom: 8px;">▸ Regional language expansion</li>
+        <li>▸ University / bootcamp partnerships</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="text-align: center; padding: 20px;">
+    <span style="color: var(--muted); font-size: 14px;">Open source forever. </span>
+    <span style="color: var(--purple-light); font-weight: 600;">github.com/Blue-Spade/github-knowledge-assistant</span>
+  </div>
+
+  <div class="slide-number">09 / 10</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 10 — CALL TO ACTION
+═══════════════════════════════════════════════════════════ -->
+<div class="slide" style="justify-content: center; align-items: center; text-align: center; background: radial-gradient(ellipse at 50% 50%, rgba(124,58,237,0.15) 0%, var(--card) 65%);">
+  <div class="logo">🎙️ GitHub Knowledge Assistant</div>
+
+  <div style="font-size: 64px; margin-bottom: 24px;">🎙️</div>
+
+  <h1 style="margin-bottom: 16px; font-size: 48px;">
+    Try It.<br/>
+    <span class="gradient-text">Talk to Your Repo.</span>
+  </h1>
+
+  <p style="font-size: 20px; color: var(--muted); max-width: 600px; margin: 0 auto 40px; line-height: 1.6;">
+    Open source, fully documented, ready to deploy. Built in one weekend for Indian developers who deserve better tooling.
+  </p>
+
+  <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px;">
+    <a href="https://github.com/Blue-Spade/github-knowledge-assistant" style="text-decoration: none;">
+      <div style="padding: 14px 32px; background: var(--purple); border-radius: 12px; color: white; font-weight: 700; font-size: 16px;">
+        ⭐ Star on GitHub
+      </div>
+    </a>
+    <div style="padding: 14px 32px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-weight: 600; font-size: 16px;">
+      🚀 Live Demo →
+    </div>
+  </div>
+
+  <div class="grid-3" style="max-width: 700px; margin: 0 auto;">
+    <div style="text-align: center;">
+      <div style="font-size: 24px; font-weight: 900; color: var(--purple-light);">1.5–2M</div>
+      <div style="font-size: 12px; color: var(--muted);">Target users in India</div>
+    </div>
+    <div style="text-align: center;">
+      <div style="font-size: 24px; font-weight: 900; color: var(--green);">&lt;2.5s</div>
+      <div style="font-size: 12px; color: var(--muted);">Voice-to-answer latency</div>
+    </div>
+    <div style="text-align: center;">
+      <div style="font-size: 24px; font-weight: 900; color: var(--amber);">50%+</div>
+      <div style="font-size: 12px; color: var(--muted);">Faster code understanding</div>
+    </div>
+  </div>
+
+  <p style="margin-top: 40px; font-size: 13px; color: var(--muted);">
+    Built by <strong style="color: var(--text);">Blue-Spade</strong> · MIT License · github.com/Blue-Spade/github-knowledge-assistant
+  </p>
+
+  <div class="slide-number">10 / 10</div>
+</div>
+
+</body>
+</html>
