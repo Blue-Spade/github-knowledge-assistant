@@ -5,6 +5,14 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://typescriptlang.org)
+[![Live Site](https://img.shields.io/badge/Live%20Site-GitHub%20Pages-7c3aed)](https://blue-spade.github.io/github-knowledge-assistant/)
+
+### 🔗 Live Links
+
+- 🌐 **Live Website:** https://blue-spade.github.io/github-knowledge-assistant/
+- 🎬 **Interactive Demo:** https://blue-spade.github.io/github-knowledge-assistant/demo.html
+- 🎯 **Pitch Deck (Slides):** https://blue-spade.github.io/github-knowledge-assistant/pitch-deck.html
+- 📄 **Pitch Deck (PDF):** [Download PDF](https://github.com/Blue-Spade/github-knowledge-assistant/raw/main/docs/GitHub-Knowledge-Assistant-Pitch-Deck.pdf)
 
 ---
 
@@ -126,7 +134,7 @@ cd apps/api && npm run dev
 cd apps/web && npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+Once both local dev servers are running, open `http://localhost:3000` in your browser (note: `localhost:3000` only works locally after starting the servers above — use the [Live Demo](https://blue-spade.github.io/github-knowledge-assistant/demo.html) to preview online).
 
 ## 🎮 Usage
 
